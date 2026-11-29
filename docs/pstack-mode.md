@@ -9,9 +9,13 @@ package only adds its commands. Native host instructions stay in place.
 The package selects `no-comments`, `how`, `why`, `architect`, `arena`,
 `interrogate`, `in-your-own-words`, `show-me-your-work`, `unslop`,
 `technical-writing`, `correct`, and `statechart`, plus all 24 `principle-*`
-skills. `statechart` runs TypeScript with Node 22.18 or later, Bun, or Deno, and
-its first run installs TLC and Java with mise. The mode loads the complete
-principle applicability index and reads individual bodies when relevant.
+skills. `statechart` runs TypeScript with Node 22.18 or later, Bun, or Deno. For
+a TLA+ model, its first run installs TLC and Java with mise. For a Lean 4 proof,
+it uses Lean v4.34.1 from `LEAN_SYSROOT` or `PATH`, and otherwise installs the
+official release with mise and checks its SHA-256. Checking a proof runs the
+code of the Lean file and its package, and `lake setup-file` writes `.lake/` in
+that package. The mode loads the complete principle applicability index and
+reads individual bodies when relevant.
 References, helpers, Comment Sicko, and the MIT license are included.
 
 The mode has no trigger line for these skills, so run each one yourself, for
