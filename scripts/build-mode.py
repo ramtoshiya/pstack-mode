@@ -12,7 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM = ROOT / "upstream"
 OUTPUT = ROOT / "plugins" / "pstack-mode"
-CURSOR_ORIGINALS = "d2e37b16bd26107edcdf9299fb2dd649c6920195"
+CURSOR_ORIGINALS = "e5c94ba1ee98953e2377f31a89dda0f583b826b2"
 WORKFLOWS = (
     "no-comments", "how", "why", "architect", "arena", "interrogate",
     "in-your-own-words", "show-me-your-work", "unslop", "technical-writing",
