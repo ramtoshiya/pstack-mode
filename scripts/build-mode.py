@@ -20,7 +20,7 @@ WORKFLOWS = (
     "create-verification-skill", "maintain-verification-skill",
     "create-formal-verification-skill", "maintain-formal-verification-skill",
     "reframe", "teach", "sharpen", "bro", "ketchup", "recall", "reflect",
-    "figure-it-out", "swarm", "benchmark-checklist",
+    "figure-it-out", "swarm", "benchmark-checklist", "no-prose",
 )
 PRINCIPLES = (
     "principle-attack-the-premise",
@@ -49,6 +49,9 @@ PRINCIPLES = (
     "principle-type-system-discipline",
 )
 SKILLS = tuple(sorted(WORKFLOWS + PRINCIPLES))
+BUNDLED = {
+    "skills/no-prose/references/eval.md": "skills/poteto-mode/playbooks/eval.md",
+}
 ROUTING = (
     "Before selecting workers, read the shared `ramtoshiya:worker-routing` skill "
     "and follow it for model, effort, provider, quota, and retries. Read `HOSTS.md` "
@@ -264,6 +267,31 @@ def benchmark_checklist(text):
     return text[:text.index(section)]
 
 
+def no_prose(text):
+    text = replace_once(text,
+        "Follow the [Eval playbook](../poteto-mode/playbooks/eval.md) of the **poteto-mode** skill "
+        "for blinding and grading hygiene whenever surviving prose remains to justify.",
+        "Follow the [eval playbook](references/eval.md) for blinding and grading hygiene "
+        "whenever surviving prose remains to justify. " + ROUTING)
+    return replace_once(text,
+        "plus a separate judge model from another vendor,",
+        "plus a separate judge chosen as Phase C of the **arena** skill describes,")
+
+
+def eval_playbook(text):
+    text = replace_once(text,
+        "Pick each subagent's reasoning level for the job, per the Subagents section. "
+        "An agent that only dispatches, polls, or packs results runs on `claude-opus-5-5-medium-fast`.",
+        ROUTING)
+    text = replace_once(text,
+        "spawn one blinded judge** from a vendor other than yours, per the **arena** skill's Phase C",
+        "spawn one blinded judge** per the **arena** skill's Phase C")
+    return replace_once(text,
+        "(in Cursor, the `agent-transcripts/` directory the system prompt names. "
+        "Other harnesses: see **Harness** in SKILL.md)",
+        "(the [recall](../../recall/SKILL.md) skill lists the transcript locations for each harness)")
+
+
 def no_comments(text):
     return replace_once(text,
         '1. Spawn `Task` with `subagent_type: "comment-sicko"`. Pass the scope. '
@@ -292,6 +320,8 @@ TRANSFORMS = {
     "skills/arena/SKILL.md": arena,
     "skills/principle-attack-the-premise/SKILL.md": attack_the_premise,
     "skills/no-comments/SKILL.md": no_comments,
+    "skills/no-prose/SKILL.md": no_prose,
+    "skills/no-prose/references/eval.md": eval_playbook,
     "skills/interrogate/SKILL.md": lambda text: replace_once(text,
         "Read the `interrogate reviewers` line in place of `arena runners`.",
         ROUTING + " Select adversaries using that policy."),
@@ -339,6 +369,8 @@ def expected_package():
             if relative == "agents/openai.yaml":
                 continue
             sources[f"skills/{skill}/{relative}"] = entry
+    for path, origin in BUNDLED.items():
+        sources[path] = ((UPSTREAM / origin).read_bytes(), False)
     prompt = cursor_original("agents/comment-sicko.md")
     sources["skills/no-comments/SKILL.md"] = (cursor_original("skills/no-comments/SKILL.md"), False)
     sources["skills/no-comments/references/comment-sicko.md"] = (prompt, False)

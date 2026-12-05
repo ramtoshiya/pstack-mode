@@ -33,6 +33,7 @@ example `/pstack-mode:teach` in Claude Code or `$pstack-mode:teach` in Codex:
 | `figure-it-out` | Designs and runs an auditable workflow for a large task that no narrower skill fits |
 | `swarm` | Fans out parallel workers and returns one report |
 | `benchmark-checklist` | Vets a performance measurement before you report or act on it. `principle-explain-the-number` links to it |
+| `no-prose` | Audits agent-facing Markdown, turns enforceable rules into types, lints, or tests, deletes dead text, and tests what survives with blinded runs |
 
 The verification layer turns checks into project artifacts instead of prose:
 
@@ -62,7 +63,11 @@ poteto-mode subagent table or the setup-pstack settings file. `figure-it-out`
 reads the principles from `mode.md`, and `reflect` finds transcripts through
 `recall`'s list of locations. `swarm` uses the host's delegation tools instead
 of Cursor cloud agents. `benchmark-checklist` drops its notes on the Perf issue
-and Hillclimb playbooks.
+and Hillclimb playbooks. `no-prose` carries the poteto-mode eval playbook as
+`references/eval.md`. The skill and the
+playbook take worker models from `ramtoshiya:worker-routing` and their judge
+from `arena`'s cross-judge phase. The playbook finds transcripts through
+`recall`'s list of locations.
 
 ## Source and policy
 

@@ -22,7 +22,7 @@ WORKFLOWS = {
     "create-verification-skill", "maintain-verification-skill",
     "create-formal-verification-skill", "maintain-formal-verification-skill",
     "reframe", "teach", "sharpen", "bro", "ketchup", "recall", "reflect",
-    "figure-it-out", "swarm", "benchmark-checklist",
+    "figure-it-out", "swarm", "benchmark-checklist", "no-prose",
 }
 PRINCIPLES = {path.name for path in (REPO / "upstream/skills").glob("principle-*")}
 ADAPTED = set(build_mode.TRANSFORMS) | {
@@ -106,7 +106,7 @@ class BuildModeTests(unittest.TestCase):
 
     def test_package_routes_workers_through_shared_policy(self):
         for name in ("arena", "no-comments", "interrogate", "show-me-your-work",
-                     "maintain-verification-skill", "recall", "figure-it-out", "swarm"):
+                     "maintain-verification-skill", "recall", "figure-it-out", "swarm", "no-prose"):
             with self.subTest(skill=name):
                 text = (self.output / "skills" / name / "SKILL.md").read_text()
                 self.assertIn("ramtoshiya:worker-routing", text)
@@ -143,12 +143,19 @@ class BuildModeTests(unittest.TestCase):
                     (self.repo / "removed").rename(source)
             for path in set(build_mode.TRANSFORMS) - {"skills/no-comments/SKILL.md"}:
                 with self.subTest(path=path):
-                    source = self.upstream / path
+                    source = self.upstream / build_mode.BUNDLED.get(path, path)
                     original = source.read_bytes()
                     source.write_text("rewritten upstream text\n")
                     with self.assertRaisesRegex(ValueError, "expected one"):
                         build_mode.expected_package()
                     source.write_bytes(original)
+            for origin in build_mode.BUNDLED.values():
+                with self.subTest(origin=origin):
+                    source = self.upstream / origin
+                    source.rename(self.repo / "removed")
+                    with self.assertRaisesRegex(OSError, origin):
+                        build_mode.expected_package()
+                    (self.repo / "removed").rename(source)
 
     def test_mode_names_only_skill_paths_that_ship(self):
         paths = re.findall(r"`(skills/[^`<]+)`", (self.output / "mode.md").read_text())
