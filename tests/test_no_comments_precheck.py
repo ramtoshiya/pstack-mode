@@ -80,7 +80,6 @@ class PrecheckTests(unittest.TestCase):
                 self.assertEqual(code, RUN, output)
                 self.assertIn(f"suppression   {name}:1", output)
 
-    @unittest.expectedFailure
     def test_source_file_holding_a_nul_byte_is_still_scanned(self):
         self.write({"key.ts": "// why\nexport const key = `a\0b`;\n",
                     "lint.ts": 'export const key = "a\0b"; // eslint-disable-line\n'})

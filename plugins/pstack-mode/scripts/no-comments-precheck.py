@@ -364,7 +364,7 @@ def language_of(path, text):
 def classify(path, data):
     if data is None:
         return Verdict(path, CLEAN, None, "symlink")
-    if b"\0" in data[:8000]:
+    if b"\0" in data[:8000] and language_of(path, "") is None:
         return Verdict(path, CLEAN, None, "binary")
     try:
         text = data.decode("utf-8")
