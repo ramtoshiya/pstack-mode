@@ -80,6 +80,15 @@ class PrecheckTests(unittest.TestCase):
                 self.assertEqual(code, RUN, output)
                 self.assertIn(f"suppression   {name}:1", output)
 
+    @unittest.expectedFailure
+    def test_source_file_holding_a_nul_byte_is_still_scanned(self):
+        self.write({"key.ts": "// why\nexport const key = `a\0b`;\n",
+                    "lint.ts": 'export const key = "a\0b"; // eslint-disable-line\n'})
+        code, output = self.precheck("key.ts", "lint.ts")
+        self.assertEqual(code, RUN, output)
+        self.assertIn("comment       key.ts:1", output)
+        self.assertIn("suppression   lint.ts:1", output)
+
     def test_unrecognized_file_types_run_the_reviewer(self):
         self.write({"notes.foo": "nothing that looks like code\n", "tool": "plain text\n"})
         code, output = self.precheck("notes.foo", "tool")
@@ -104,12 +113,44 @@ class PrecheckTests(unittest.TestCase):
             "m.go": ("package m\n\nvar r = `//raw`\nvar c = '/'\n", SKIP),
             "n.json": ('{"url": "https://x/*"}\n', SKIP),
             "o.tsx": ("export const A = () => <div>\n  <b>hi</b>\n</div>;\n", SKIP),
+            "p.js": ("if (a) {}\n/>'/.test(b); // it's\n", RUN),
+            "q.js": ("const f = () => {}\n/>'/.test(b); // it's\n", RUN),
+            "r.png": ("PNG\0\0 // not source\n", SKIP),
         }
         for name, (text, expected) in cases.items():
             with self.subTest(name=name):
                 self.write({name: text})
                 code, output = self.precheck(name)
                 self.assertEqual(code, expected, output)
+
+    @unittest.expectedFailure
+    def test_jsx_slash_after_a_brace_is_not_a_regex(self):
+        cases = {
+            "spread.tsx": "export const a = (x: object) => <A {...x} />;\n",
+            "value.tsx": "export const a = (x: number) => <A b={x} />;\n",
+            "nested.tsx": "export const a = (x: object) => <A b={{ c: { ...x } }}/>;\n",
+            "own-line.tsx": "export const a = (x: object) => (\n  <A\n    { ...x }\n  />\n);\n",
+            "text.tsx": "export const a = <p>{done}/{total} done</p>;\n",
+        }
+        for name, text in cases.items():
+            with self.subTest(name=name):
+                self.write({name: text})
+                code, output = self.precheck(name)
+                self.assertEqual(code, SKIP, output)
+
+    @unittest.expectedFailure
+    def test_slash_after_a_brace_does_not_hide_a_later_comment(self):
+        cases = {
+            "tag.tsx": "export const a = (x: object) => <A {...x} /> || <p>{/* hidden */}</p>;\n",
+            "text.tsx": "export const a = <p>{done}/{total} {/* hidden */}</p>;\n",
+            "line.tsx": "export const a = <p>{done}/{total} </p>; // hidden\n",
+            "trailing.tsx": "export const a = <p>{done}/{total} // hidden\n</p>;\n",
+        }
+        for name, text in cases.items():
+            with self.subTest(name=name):
+                self.write({name: text})
+                code, output = self.precheck(name)
+                self.assertEqual(code, RUN, output)
 
     def test_text_the_lexer_cannot_settle_runs_the_reviewer(self):
         cases = {
