@@ -192,10 +192,12 @@ def skip_regex_literal(text, start):
         elif char == "[":
             in_class = True
         elif char == "/":
+            if text.startswith(("/", "*"), index + 1):
+                raise Unclassified(f"regular expression at line {line_of(text, start)} ends where a comment may start")
             flags = WORD.match(text, index + 1)
             return flags.end() if flags else index + 1
         index += 1
-    raise Unclassified(f"regular expression at line {line_of(text, start)} does not close on its line")
+    return start + 1
 
 
 def scan_syntax(syntax, text):

@@ -123,7 +123,6 @@ class PrecheckTests(unittest.TestCase):
                 code, output = self.precheck(name)
                 self.assertEqual(code, expected, output)
 
-    @unittest.expectedFailure
     def test_jsx_slash_after_a_brace_is_not_a_regex(self):
         cases = {
             "spread.tsx": "export const a = (x: object) => <A {...x} />;\n",
@@ -138,7 +137,6 @@ class PrecheckTests(unittest.TestCase):
                 code, output = self.precheck(name)
                 self.assertEqual(code, SKIP, output)
 
-    @unittest.expectedFailure
     def test_slash_after_a_brace_does_not_hide_a_later_comment(self):
         cases = {
             "tag.tsx": "export const a = (x: object) => <A {...x} /> || <p>{/* hidden */}</p>;\n",
