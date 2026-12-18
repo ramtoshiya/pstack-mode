@@ -105,6 +105,7 @@ SYNTAXES = {
         Quote("'", "'", escape=False, multiline=True), Quote('"', '"', escape=False, multiline=True))),
     "makefile": Syntax(line=("#",)),
     "hash-lines": Syntax(line=("#",), line_after=" \t\n"),
+    "mermaid": Syntax(line=("%%",)),
 }
 
 EXTENSIONS = {
@@ -140,6 +141,7 @@ FENCE_LANGUAGES = {
     "yaml": "yaml", "yml": "yaml", "toml": "toml", "sql": "sql", "make": "makefile", "makefile": "makefile",
     **dict.fromkeys(("html", "xml", "svg", "vue", "svelte"), "html"),
     **dict.fromkeys(("md", "markdown"), "markdown"),
+    "mermaid": "mermaid",
 }
 COMMENT_MARKERS = ("#", "//", "/*", "(*", "<!--", "--", ";", "%")
 
