@@ -149,6 +149,20 @@ class PrecheckTests(unittest.TestCase):
                 code, output = self.precheck(name)
                 self.assertEqual(code, RUN, output)
 
+    @unittest.expectedFailure
+    def test_mermaid_block_without_a_comment_is_clean(self):
+        self.write({"data-model.md": "# Model\n\n```mermaid\nflowchart LR\n  result[result] --> stage[stage detail]\n  stage --> log[log]\n```\n"})
+        code, output = self.precheck("data-model.md")
+        self.assertEqual(code, SKIP, output)
+        self.assertIn("clean         data-model.md  (markdown)", output)
+
+    @unittest.expectedFailure
+    def test_mermaid_comment_line_runs_the_reviewer(self):
+        self.write({"data-model.md": "# Model\n\n```mermaid\nflowchart LR\n  %% why the arrow points this way\n  a --> b\n```\n"})
+        code, output = self.precheck("data-model.md")
+        self.assertEqual(code, RUN, output)
+        self.assertIn("comment       data-model.md:5  (markdown comment)", output)
+
     def test_text_the_lexer_cannot_settle_runs_the_reviewer(self):
         cases = {
             "unterminated.ts": "const a = 'oops;\n",
